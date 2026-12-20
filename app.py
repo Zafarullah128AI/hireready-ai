@@ -22,36 +22,37 @@ BASE = Path(__file__).parent
 app = FastAPI(title="HireReady AI")
 
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash-lite")
+GEMINI_MODELS = [m.strip() for m in os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-flash-lite-latest").split(",") if m.strip()]
 
 
 def gemini(prompt: str, max_tokens: int = 700) -> str | None:
-    """Call Gemini REST API if a key is configured; None on any failure."""
+    """Call Gemini REST API if a key is configured; try model chain; None on failure."""
     if not GEMINI_KEY:
         return None
     try:
         import requests
-
-        url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{GEMINI_MODEL}:generateContent"
-        )
-        r = requests.post(
-            url,
-            headers={"x-goog-api-key": GEMINI_KEY, "Content-Type": "application/json"},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.7},
-            },
-            timeout=25,
-        )
-        if r.status_code != 200:
-            return None
-        parts = r.json()["candidates"][0]["content"]["parts"]
-        text = "".join(p.get("text", "") for p in parts).strip()
-        return text or None
     except Exception:
         return None
+    for model in GEMINI_MODELS:
+        try:
+            url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+                   f"{model}:generateContent")
+            r = requests.post(
+                url,
+                headers={"x-goog-api-key": GEMINI_KEY, "Content-Type": "application/json"},
+                json={"contents": [{"parts": [{"text": prompt}]}],
+                      "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0.7}},
+                timeout=25,
+            )
+            if r.status_code != 200:
+                continue
+            parts = r.json()["candidates"][0]["content"]["parts"]
+            text = "".join(p.get("text", "") for p in parts).strip()
+            if text:
+                return text
+        except Exception:
+            continue
+    return None
 
 
 # ---------------------------------------------------------------- CV Analyzer
@@ -389,25 +390,40 @@ class InterviewRequest(BaseModel):
 def interview(req: InterviewRequest):
     role = req.role if req.role in QUESTION_BANK else "ML Intern"
     bank = QUESTION_BANK[role]
-    asked = sum(1 for h in req.history if h.get("from") == "bot")
+    answered = max(0, sum(1 for h in req.history if h.get("from") in ("me", "user")) - (1 if req.message.strip() else 0))
+    asked = answered + 1  # question currently being answered
 
-    if req.message.strip() and asked > 0:
+    if req.message.strip() and req.history:
+        words = req.message.split()
+        letters = re.sub(r"[^a-z]", "", req.message.lower())
+        vowels = sum(letters.count(v) for v in "aeiou")
+        gibberish = len(words) >= 3 and letters and vowels / max(len(letters), 1) < 0.18
+        current_q = bank[min(answered, len(bank) - 1)]
+        if gibberish or len(words) < 5:
+            feedback = ("That does not answer the question — it looks like random or "
+                        "incomplete text. In a real interview this would end the round. "
+                        "Answer in full sentences: what you did, how, and the result.")
+            return {"reply": f"{feedback}\n\nSame question again: {current_q}",
+                    "engine": "guard", "question_no": asked}
         ai = gemini(
-            f"You are a friendly but rigorous interviewer for a {role} role. "
-            f"The candidate just answered: \"{req.message[:1500]}\"\n"
-            "Give 2 sentences of specific feedback (one strength, one improvement), "
-            "then ask exactly one new interview question. Plain text."
+            f"You are a rigorous interviewer for a {role} role. Question asked: \"{current_q}\"\n"
+            f"Candidate answer: \"{req.message[:1500]}\"\n"
+            "Judge correctness first. If the answer is wrong, irrelevant, copied feedback text, "
+            "or nonsense, say so plainly and explain the correct point briefly — do NOT praise it. "
+            "If it is genuinely good, name one specific strength and one improvement. "
+            "Then ask exactly one new interview question, different from the current one. Plain text, max 120 words."
         )
         if ai:
-            return {"reply": ai, "engine": "Gemini", "question_no": asked + 1}
+            done = answered + 1 >= len(bank)
+            return {"reply": ai, "engine": "Gemini", "question_no": asked + 1, "done": done}
         feedback = next((msg for rule, msg in FEEDBACK_RULES if rule(req.message)),
-                        "Solid answer — clear and specific. That is exactly the structure interviewers like.")
-        if asked >= len(bank):
+                        "Decent structure. Now make it specific to the question — name the concept, your project, and a result.")
+        if answered + 1 >= len(bank):
             return {"reply": feedback + "\n\nThat completes this practice set. "
                     "Review your answers, tighten the weak ones, and run it again — "
                     "or switch roles for a fresh set.",
                     "engine": "rule-based", "question_no": asked, "done": True}
-        return {"reply": f"{feedback}\n\nNext question: {bank[asked]}",
+        return {"reply": f"{feedback}\n\nNext question: {bank[answered + 1]}",
                 "engine": "rule-based", "question_no": asked + 1}
 
     intro = (f"Welcome to Interview Practice for {role}. "
