@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireReady AI — Get Internship-Ready</title>
+<style>
+  :root{
+    --navy:#0f1e3d; --navy2:#16294f; --purple:#7c3aed; --purple2:#a855f7;
+    --bg:#f4f6fb; --card:#ffffff; --text:#1a2333; --muted:#64748b;
+    --border:#e2e8f0; --green:#16a34a; --amber:#d97706; --red:#dc2626;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.55}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#3b1d6e);
+         color:#fff;padding:34px 18px 26px;text-align:center}
+  header h1{font-size:2rem;letter-spacing:.5px}
+  header h1 span{color:var(--purple2)}
+  header p{color:#c7d2fe;margin-top:6px;font-size:.98rem}
+  .badges{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badges span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+    padding:4px 12px;border-radius:999px;font-size:.8rem}
+  nav{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 4px;max-width:980px;margin:0 auto;
+      scrollbar-width:none}
+  nav button{flex:1 0 auto;background:var(--card);border:1px solid var(--border);
+    padding:10px 14px;border-radius:12px;font-size:.9rem;font-weight:600;cursor:pointer;
+    color:var(--muted);transition:.15s}
+  nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 40px}
+  section{display:none}
+  section.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;
+        padding:20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,30,61,.06)}
+  .card h2{font-size:1.15rem;color:var(--navy);margin-bottom:4px}
+  .card .sub{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+  textarea,input[type=text],input[type=date],select{
+    width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;
+    font-size:.95rem;font-family:inherit;background:#fbfcfe}
+  textarea{min-height:120px;resize:vertical}
+  label{font-size:.85rem;font-weight:600;color:var(--navy);display:block;margin:12px 0 5px}
+  .btn{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border:0;
+    padding:12px 22px;border-radius:11px;font-size:.95rem;font-weight:700;cursor:pointer;
+    margin-top:14px;width:100%}
+  .btn:active{transform:scale(.99)}
+  .btn.secondary{background:var(--navy)}
+  .btn.small{width:auto;padding:8px 14px;font-size:.85rem;margin-top:0}
+  .btn.ghost{background:#eef2ff;color:var(--navy)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:140px}
+  .score-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .score-ring{width:118px;height:118px;border-radius:50%;flex:0 0 auto;display:flex;
+    align-items:center;justify-content:center;flex-direction:column;color:#fff;
+    background:conic-gradient(var(--purple) calc(var(--p)*1%),#e2e8f0 0)}
+  .score-ring .inner{width:94px;height:94px;border-radius:50%;background:var(--navy);
+    display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .score-ring b{font-size:1.7rem;line-height:1}
+  .score-ring small{color:#c7d2fe;font-size:.7rem}
+  .bar{margin:9px 0}
+  .bar .lbl{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:3px}
+  .bar .track{height:9px;background:#eef2ff;border-radius:99px;overflow:hidden}
+  .bar .fill{height:100%;background:linear-gradient(90deg,var(--navy),var(--purple));
+    border-radius:99px;transition:width .6s ease}
+  ul.tight{list-style:none}
+  ul.tight li{padding:5px 0 5px 24px;position:relative;font-size:.93rem}
+  ul.good li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:800}
+  ul.bad li::before{content:"!";position:absolute;left:4px;color:var(--red);font-weight:800}
+  ul.tip li::before{content:"→";position:absolute;left:2px;color:var(--purple);font-weight:800}
+  h3.mini{font-size:.95rem;color:var(--navy);margin:16px 0 6px}
+  .job{border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;
+       background:#fbfcfe}
+  .job .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .job h3{font-size:1rem;color:var(--navy)}
+  .job .co{color:var(--purple);font-weight:700;font-size:.88rem}
+  .match{flex:0 0 auto;text-align:center;background:var(--navy);color:#fff;border-radius:12px;
+    padding:7px 12px}
+  .match b{font-size:1.15rem;display:block;line-height:1}
+  .match small{font-size:.65rem;color:#c7d2fe}
+  .meta{color:var(--muted);font-size:.84rem;margin:5px 0}
+  .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.76rem;
+    margin:2px 3px 2px 0;font-weight:600}
+  .chip.have{background:#dcfce7;color:#166534}
+  .chip.miss{background:#fee2e2;color:#991b1b}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;
+    margin-bottom:14px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:14px;text-align:center}
+  .stat b{font-size:1.5rem;color:var(--navy);display:block}
+  .stat span{font-size:.76rem;color:var(--muted);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;color:var(--muted);font-size:.74rem;text-transform:uppercase;
+     padding:8px 6px;border-bottom:2px solid var(--border)}
+  td{padding:9px 6px;border-bottom:1px solid var(--border);vertical-align:middle}
+  td select{width:auto;padding:5px 8px;font-size:.82rem}
+  .del{background:none;border:0;color:var(--red);cursor:pointer;font-size:1rem}
+  .table-wrap{overflow-x:auto}
+  .chat{height:380px;overflow-y:auto;border:1px solid var(--border);border-radius:14px;
+    padding:14px;background:#fbfcfe;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:.93rem;
+    white-space:pre-wrap;word-wrap:break-word}
+  .msg.bot{background:#eef2ff;color:var(--navy);align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.me{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;
+    align-self:flex-end;border-bottom-right-radius:4px}
+  .chat-input{display:flex;gap:8px;margin-top:10px}
+  .chat-input textarea{min-height:48px}
+  .chat-input .btn{width:auto;margin-top:0}
+  .step{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--navy);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .step h4{color:var(--navy);font-size:.97rem}
+  .step p{color:var(--muted);font-size:.88rem}
+  .step .res{color:var(--purple);font-size:.85rem;font-weight:600}
+  .err{background:#fee2e2;color:#991b1b;padding:11px 14px;border-radius:10px;
+    font-size:.9rem;margin-top:12px;display:none}
+  .note{color:var(--muted);font-size:.82rem;margin-top:10px}
+  footer{text-align:center;color:var(--muted);font-size:.83rem;padding:0 16px 30px}
+  footer a{color:var(--purple);text-decoration:none;font-weight:600}
+  @media(max-width:560px){header h1{font-size:1.6rem}.chat{height:320px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hire<span>Ready</span> AI</h1>
+  <p>Turn your internship search into a system — analyze, match, track, practice, grow.</p>
+  <div class="badges"><span>CV Analyzer</span><span>Job Matching</span>
+    <span>Application Tracker</span><span>Interview Practice</span><span>Skill Roadmap</span></div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="cv" class="active">📄 CV Analyzer</button>
+  <button data-tab="jobs">🎯 Job Matching</button>
+  <button data-tab="tracker">🗂️ Tracker</button>
+  <button data-tab="interview">🎤 Interview</button>
+  <button data-tab="roadmap">🗺️ Roadmap</button>
+</nav>
+
+<main>
+<!-- CV ANALYZER -->
+<section id="tab-cv" class="active">
+  <div class="card">
+    <h2>CV Analyzer</h2>
+    <p class="sub">Upload your CV (PDF) or paste its text. Get a score out of 100 with
+      strengths, gaps and fixes — the same checks ATS systems and recruiters run.</p>
+    <label>Upload CV (PDF or TXT)</label>
+    <input type="file" id="cv-file" accept=".pdf,.txt">
+    <label>…or paste CV text</label>
+    <textarea id="cv-text" placeholder="Paste your full CV text here"></textarea>
+    <button class="btn" onclick="analyzeCV()">Analyze my CV</button>
+    <div class="err" id="cv-err"></div>
+  </div>
+  <div class="card" id="cv-result" style="display:none"></div>
+</section>
+
+<!-- JOB MATCHING -->
+<section id="tab-jobs">
+  <div class="card">
+    <h2>Job Matching</h2>
+    <p class="sub">Enter your skills or paste your profile/CV summary. We rank remote
+      internships by TF-IDF similarity + skill coverage, and show what you're missing.</p>
+    <label>Your skills / profile</label>
+    <textarea id="profile" placeholder="e.g. Final-year BS IT student. Python, FastAPI, machine learning, NLP, LLM agents, scikit-learn, pandas, HTML CSS JavaScript, Git. Built live AI apps on Vercel."></textarea>
+    <button class="btn" onclick="matchJobs()">Find my matches</button>
+    <div class="err" id="jobs-err"></div>
+    <p class="note">Demo dataset of realistic remote listings; the matching engine is live.
+      Swap in a jobs API for production listings.</p>
+  </div>
+  <div id="jobs-result"></div>
+</section>
+
+<!-- TRACKER -->
+<section id="tab-tracker">
+  <div class="stats" id="tracker-stats"></div>
+  <div class="card">
+    <h2>Application Tracker</h2>
+    <p class="sub">Every application, one place. Saved in your browser — no account needed.
+      Pre-loaded with a real 11-application search from 20 Dec 2026.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Company</th><th>Role</th><th>Applied</th><th>Status</th><th>Follow-up</th><th></th></tr></thead>
+      <tbody id="tracker-body"></tbody>
+    </table></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn small ghost" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn small ghost" onclick="resetTracker()">↺ Reset demo data</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Add application</h2>
+    <div class="row">
+      <div><label>Company</label><input type="text" id="add-company" placeholder="Company name"></div>
+      <div><label>Role</label><input type="text" id="add-role" placeholder="Role / internship"></div>
+    </div>
+    <div class="row">
+      <div><label>Date applied</label><input type="date" id="add-date"></div>
+      <div><label>Status</label>
+        <select id="add-status">
+          <option>Applied</option><option>Under review</option><option>Assessment</option>
+          <option>Interview</option><option>Offer</option><option>Rejected</option>
+        </select></div>
+    </div>
+    <button class="btn secondary" onclick="addApplication()">Add to tracker</button>
+  </div>
+</section>
+
+<!-- INTERVIEW -->
+<section id="tab-interview">
+  <div class="card">
+    <h2>Interview Practice</h2>
+    <p class="sub">A mock interviewer asks real questions and gives feedback after every
+      answer. Answer specifically — with numbers where you can.</p>
+    <label>Target role</label>
+    <select id="iv-role">
+      <option>ML Intern</option><option>Python Developer</option><option>AI Engineer</option>
+    </select>
+    <button class="btn" onclick="startInterview()">Start practice interview</button>
+    <div class="chat" id="chat" style="margin-top:14px">
+      <div class="msg bot">Pick a role and press Start. I'll ask the questions — you answer like it's real.</div>
+    </div>
+    <div class="chat-input">
+      <textarea id="iv-input" placeholder="Type your answer…"></textarea>
+      <button class="btn" onclick="sendAnswer()">Send</button>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="tab-roadmap">
+  <div class="card">
+    <h2>Skill Roadmap</h2>
+    <p class="sub">Pick a target role and enter your current skills. Get a readiness score,
+      your exact gaps, and an ordered learning plan with free resources.</p>
+    <label>Target role</label>
+    <select id="rm-role">
+      <option>ML Intern</option><option>AI Engineer</option>
+      <option>Python Developer</option><option>Data Scientist</option>
+    </select>
+    <label>Your current skills</label>
+    <textarea id="rm-skills" placeholder="e.g. Python, FastAPI, machine learning, NLP, HTML, CSS, JavaScript, Git"></textarea>
+    <button class="btn" onclick="buildRoadmap()">Build my roadmap</button>
+    <div class="err" id="rm-err"></div>
+  </div>
+  <div class="card" id="rm-result" style="display:none"></div>
+</section>
+</main>
+
+<footer>
+  Built by <a href="https://github.com/Zafarullah128AI" target="_blank">Zafarullah Shah</a> ·
+  FastAPI + TF-IDF + optional Gemini · <a href="https://www.linkedin.com/in/zafarullah-shah/" target="_blank">LinkedIn</a>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('main section').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  $('tab-' + b.dataset.tab).classList.add('active');
+});
+function showErr(id, msg){ const e=$(id); e.textContent=msg; e.style.display=msg?'block':'none'; }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- CV Analyzer ---------- */
+async function analyzeCV(){
+  showErr('cv-err','');
+  const fd = new FormData();
+  const f = $('cv-file').files[0];
+  if (f) fd.append('file', f);
+  fd.append('text', $('cv-text').value);
+  const btn = event.target; btn.textContent = 'Analyzing…'; btn.disabled = true;
+  try{
+    const r = await fetch('/api/cv/analyze', {method:'POST', body:fd});
+    const d = await r.json();
+    if (!r.ok){ showErr('cv-err', d.error || 'Analysis failed.'); return; }
+    const bars = Object.entries(d.breakdown).map(([k,v]) => `
+      <div class="bar"><div class="lbl"><span>${esc(k)}</span><span>${v}/${d.max_breakdown[k]}</span></div>
+      <div class="track"><div class="fill" style="width:${100*v/d.max_breakdown[k]}%"></div></div></div>`).join('');
+    $('cv-result').innerHTML = `
+      <div class="score-wrap">
+        <div class="score-ring" style="--p:${d.score}"><div class="inner">
+          <b>${d.score}</b><small>OUT OF 100</small></div></div>
+        <div style="flex:1;min-width:230px">
+          <h2>${esc(d.verdict)}</h2>
+          <p class="sub">${d.word_count} words · engine: ${esc(d.engine)} ·
+            ${d.found_skills.length} technical keywords found</p>
+          ${bars}
+        </div>
+      </div>
+      ${d.ai_feedback ? `<h3 class="mini">🤖 AI coach feedback</h3><p style="white-space:pre-wrap">${esc(d.ai_feedback)}</p>` : ''}
+      <h3 class="mini">Strengths</h3>
+      <ul class="tight good">${d.strengths.map(s=>`<li>${esc(s)}</li>`).join('') || '<li>—</li>'}</ul>
+      <h3 class="mini">Gaps</h3>
+      <ul class="tight bad">${d.gaps.map(s=>`<li>${esc(s)}</li>`).join('') || '<li>No major gaps. 🎉</li>'}</ul>
+      <h3 class="mini">Fix these next</h3>
+      <ul class="tight tip">${d.suggestions.map(s=>`<li>${esc(s)}</li>`).join('') || '<li>Keep applying — this CV is ready.</li>'}</ul>`;
+    $('cv-result').style.display = 'block';
+    $('cv-result').scrollIntoView({behavior:'smooth'});
+  }catch(e){ showErr('cv-err','Network error — is the server running?'); }
+  finally{ btn.textContent = 'Analyze my CV'; btn.disabled = false; }
+}
+
+/* ---------- Job Matching ---------- */
+async function matchJobs(){
+  showErr('jobs-err','');
+  const btn = event.target; btn.textContent = 'Matching…'; btn.disabled = true;
+  try{
+    const r = await fetch('/api/jobs/match', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({profile: $('profile').value})});
+    const d = await r.json();
+    if (!r.ok){ showErr('jobs-err', d.error || 'Matching failed.'); return; }
+    $('jobs-result').innerHTML = d.results.map(j => `
+      <div class="job">
+        <div class="top">
+          <div><div class="co">${esc(j.company)}</div><h3>${esc(j.role)}</h3>
+            <div class="meta">📍 ${esc(j.location)} · 💰 ${esc(j.stipend)} · ${esc(j.type)}</div></div>
+          <div class="match"><b>${j.match}%</b><small>MATCH</small></div>
+        </div>
+        <p style="font-size:.92rem">${esc(j.desc)}</p>
+        <div style="margin-top:8px">
+          ${j.matched_skills.map(s=>`<span class="chip have">✓ ${esc(s)}</span>`).join('')}
+          ${j.missing_skills.map(s=>`<span class="chip miss">✗ ${esc(s)}</span>`).join('')}
+        </div>
+        <button class="btn small ghost" style="margin-top:10px"
+          onclick="trackJob('${esc(j.company).replace(/'/g,"\\'")}','${esc(j.role).replace(/'/g,"\\'")}')">
+          + Add to tracker</button>
+      </div>`).join('');
+  }catch(e){ showErr('jobs-err','Network error — is the server running?'); }
+  finally{ btn.textContent = 'Find my matches'; btn.disabled = false; }
+}
+function trackJob(company, role){
+  const apps = loadApps();
+  apps.unshift({company, role, date: new Date().toISOString().slice(0,10), status:'Applied'});
+  saveApps(apps); renderTracker();
+  alert(company + ' added to your tracker (Applied today).');
+}
+
+/* ---------- Tracker (localStorage) ---------- */
+const SEED = [
+  {company:'Najoomi', role:'Software Developer Intern', date:'2026-12-20', status:'Applied'},
+  {company:'GainWise AI', role:'Full Stack Developer Intern', date:'2026-12-20', status:'Applied'},
+  {company:'U DEVS', role:'AI Automation Intern', date:'2026-12-20', status:'Applied'},
+  {company:'FalconX Innovations', role:'AI & ML Intern', date:'2026-12-20', status:'Applied'},
+  {company:'RED SYNTAX', role:'AI/ML Engineer (intern interest)', date:'2026-12-20', status:'Applied'},
+  {company:'Klatch AI', role:'Full Stack Engineer Intern', date:'2026-12-20', status:'Applied'},
+  {company:'clockwrk.io', role:'Intern', date:'2026-12-20', status:'Applied'},
+  {company:'Arwen Tech', role:'Intern — Video Analytics', date:'2026-12-20', status:'Applied'},
+  {company:'Khawaja Labs', role:'Machine Learning Intern', date:'2026-12-20', status:'Applied'},
+  {company:'The AI Lab', role:'AI Research Scientist Intern', date:'2026-12-20', status:'Applied'},
+  {company:'Turing', role:'ML Engineer — LLM & Agentic Evaluations', date:'2026-12-20', status:'Under review'},
+];
+const STATUSES = ['Applied','Under review','Assessment','Interview','Offer','Rejected'];
+function loadApps(){
+  try{
+    const raw = localStorage.getItem('hireready_apps');
+    if (raw) return JSON.parse(raw);
+  }catch(e){}
+  localStorage.setItem('hireready_apps', JSON.stringify(SEED));
+  return [...SEED];
+}
+function saveApps(a){ localStorage.setItem('hireready_apps', JSON.stringify(a)); }
+function followUp(date){
+  const d = new Date(date + 'T00:00:00'); d.setDate(d.getDate() + 7);
+  return d.toISOString().slice(0,10);
+}
+function renderTracker(){
+  const apps = loadApps();
+  const counts = {};
+  apps.forEach(a => counts[a.status] = (counts[a.status]||0) + 1);
+  $('tracker-stats').innerHTML =
+    `<div class="stat"><b>${apps.length}</b><span>APPLICATIONS</span></div>` +
+    STATUSES.filter(s => counts[s]).map(s =>
+      `<div class="stat"><b>${counts[s]}</b><span>${s.toUpperCase()}</span></div>`).join('');
+  $('tracker-body').innerHTML = apps.map((a,i) => `
+    <tr>
+      <td><b>${esc(a.company)}</b></td><td>${esc(a.role)}</td><td>${esc(a.date)}</td>
+      <td><select onchange="setStatus(${i}, this.value)">
+        ${STATUSES.map(s=>`<option ${s===a.status?'selected':''}>${s}</option>`).join('')}
+      </select></td>
+      <td>${followUp(a.date)}</td>
+      <td><button class="del" title="Delete" onclick="delApp(${i})">🗑</button></td>
+    </tr>`).join('') || '<tr><td colspan="6">No applications yet — add your first below.</td></tr>';
+}
+function setStatus(i, v){ const a = loadApps(); a[i].status = v; saveApps(a); renderTracker(); }
+function delApp(i){ const a = loadApps(); a.splice(i,1); saveApps(a); renderTracker(); }
+function addApplication(){
+  const company = $('add-company').value.trim(), role = $('add-role').value.trim();
+  if (!company || !role){ alert('Enter company and role.'); return; }
+  const apps = loadApps();
+  apps.unshift({company, role,
+    date: $('add-date').value || new Date().toISOString().slice(0,10),
+    status: $('add-status').value});
+  saveApps(apps); renderTracker();
+  $('add-company').value = ''; $('add-role').value = '';
+}
+function exportCSV(){
+  const rows = [['Company','Role','Applied','Status','Follow-up'],
+    ...loadApps().map(a => [a.company, a.role, a.date, a.status, followUp(a.date)])];
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'hireready-applications.csv'; a.click();
+}
+function resetTracker(){ saveApps([...SEED]); renderTracker(); }
+$('add-date').value = new Date().toISOString().slice(0,10);
+renderTracker();
+
+/* ---------- Interview ---------- */
+let ivHistory = [], ivRole = 'ML Intern';
+function addMsg(text, who){
+  const div = document.createElement('div');
+  div.className = 'msg ' + who; div.textContent = text;
+  $('chat').appendChild(div);
+  $('chat').scrollTop = $('chat').scrollHeight;
+  ivHistory.push({from: who === 'bot' ? 'bot' : 'me', text});
+}
+async function ivCall(message){
+  const r = await fetch('/api/interview', {method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({role: ivRole, message, history: ivHistory})});
+  return r.json();
+}
+async function startInterview(){
+  ivRole = $('iv-role').value; ivHistory = []; $('chat').innerHTML = '';
+  const d = await ivCall('');
+  addMsg(d.reply, 'bot');
+}
+async function sendAnswer(){
+  const text = $('iv-input').value.trim();
+  if (!text) return;
+  $('iv-input').value = '';
+  addMsg(text, 'me');
+  const d = await ivCall(text);
+  addMsg(d.reply, 'bot');
+}
+$('iv-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendAnswer(); }
+});
+
+/* ---------- Roadmap ---------- */
+async function buildRoadmap(){
+  showErr('rm-err','');
+  const btn = event.target; btn.textContent = 'Building…'; btn.disabled = true;
+  try{
+    const r = await fetch('/api/roadmap', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({role: $('rm-role').value, skills: $('rm-skills').value})});
+    const d = await r.json();
+    $('rm-result').innerHTML = `
+      <div class="score-wrap">
+        <div class="score-ring" style="--p:${d.readiness}"><div class="inner">
+          <b>${d.readiness}%</b><small>READY</small></div></div>
+        <div style="flex:1;min-width:230px">
+          <h2>${esc(d.role)} readiness</h2>
+          <p class="sub">Estimated plan: ${esc(d.total_weeks)}</p>
+          <div>${d.have.map(s=>`<span class="chip have">✓ ${esc(s)}</span>`).join('')}
+               ${d.missing.map(s=>`<span class="chip miss">✗ ${esc(s)}</span>`).join('')}</div>
+        </div>
+      </div>
+      <h3 class="mini">Your learning plan</h3>
+      ${d.steps.map(s => `<div class="step"><div class="n">${s.step}</div>
+        <div><h4>${esc(s.title)} <span style="color:var(--muted);font-weight:400">· ${esc(s.weeks)}</span></h4>
+        <p>${esc(s.detail)}</p><p class="res">Free resource: ${esc(s.resource)}</p></div></div>`).join('')}`;
+    $('rm-result').style.display = 'block';
+    $('rm-result').scrollIntoView({behavior:'smooth'});
+  }catch(e){ showErr('rm-err','Network error — is the server running?'); }
+  finally{ btn.textContent = 'Build my roadmap'; btn.disabled = false; }
+}
+</script>
+</body>
+</html>
