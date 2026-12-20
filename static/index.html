@@ -105,6 +105,12 @@
   .chat-input{display:flex;gap:8px;margin-top:10px}
   .chat-input textarea{min-height:48px}
   .chat-input .btn{width:auto;margin-top:0}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .msg.typing{color:var(--muted);font-style:italic}
+  .msg.typing .dots span{display:inline-block;animation:blink 1.2s infinite}
+  .msg.typing .dots span:nth-child(2){animation-delay:.2s}
+  .msg.typing .dots span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
   .step{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}
   .step:last-child{border-bottom:0}
   .step .n{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--navy);
@@ -147,7 +153,7 @@
     <input type="file" id="cv-file" accept=".pdf,.txt">
     <label>…or paste CV text</label>
     <textarea id="cv-text" placeholder="Paste your full CV text here"></textarea>
-    <button class="btn" onclick="analyzeCV()">Analyze my CV</button>
+    <button class="btn" id="cv-btn" onclick="analyzeCV()">Analyze my CV</button>
     <div class="err" id="cv-err"></div>
   </div>
   <div class="card" id="cv-result" style="display:none"></div>
@@ -161,7 +167,7 @@
       internships by TF-IDF similarity + skill coverage, and show what you're missing.</p>
     <label>Your skills / profile</label>
     <textarea id="profile" placeholder="e.g. Final-year BS IT student. Python, FastAPI, machine learning, NLP, LLM agents, scikit-learn, pandas, HTML CSS JavaScript, Git. Built live AI apps on Vercel."></textarea>
-    <button class="btn" onclick="matchJobs()">Find my matches</button>
+    <button class="btn" id="jobs-btn" onclick="matchJobs()">Find my matches</button>
     <div class="err" id="jobs-err"></div>
     <p class="note">Demo dataset of realistic remote listings; the matching engine is live.
       Swap in a jobs API for production listings.</p>
@@ -219,7 +225,7 @@
     </div>
     <div class="chat-input">
       <textarea id="iv-input" placeholder="Type your answer…"></textarea>
-      <button class="btn" onclick="sendAnswer()">Send</button>
+      <button class="btn" id="iv-send" onclick="sendAnswer()">Send</button>
     </div>
   </div>
 </section>
@@ -246,7 +252,7 @@
 
 <footer>
   Built by <a href="https://github.com/Zafarullah128AI" target="_blank">Zafarullah Shah</a> ·
-  FastAPI + TF-IDF + optional Gemini · <a href="https://www.linkedin.com/in/zafarullah-shah/" target="_blank">LinkedIn</a>
+  FastAPI + TF-IDF + Google Gemini · <a href="https://www.linkedin.com/in/zafarullah-shah/" target="_blank">LinkedIn</a>
 </footer>
 
 <script>
@@ -267,7 +273,7 @@ async function analyzeCV(){
   const f = $('cv-file').files[0];
   if (f) fd.append('file', f);
   fd.append('text', $('cv-text').value);
-  const btn = event.target; btn.textContent = 'Analyzing…'; btn.disabled = true;
+  const btn = $('cv-btn'); btn.textContent = 'Analyzing…'; btn.disabled = true;
   try{
     const r = await fetch('/api/cv/analyze', {method:'POST', body:fd});
     const d = await r.json();
@@ -302,7 +308,7 @@ async function analyzeCV(){
 /* ---------- Job Matching ---------- */
 async function matchJobs(){
   showErr('jobs-err','');
-  const btn = event.target; btn.textContent = 'Matching…'; btn.disabled = true;
+  const btn = $('jobs-btn'); btn.textContent = 'Matching…'; btn.disabled = true;
   try{
     const r = await fetch('/api/jobs/match', {method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -425,13 +431,32 @@ async function startInterview(){
   const d = await ivCall('');
   addMsg(d.reply, 'bot');
 }
+function showTyping(){
+  const div = document.createElement('div');
+  div.className = 'msg bot typing'; div.id = 'iv-typing';
+  div.innerHTML = 'Interviewer is thinking<span class="dots"><span>.</span><span>.</span><span>.</span></span>';
+  $('chat').appendChild(div);
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+function hideTyping(){ const t = $('iv-typing'); if (t) t.remove(); }
 async function sendAnswer(){
   const text = $('iv-input').value.trim();
   if (!text) return;
+  const btn = $('iv-send');
   $('iv-input').value = '';
   addMsg(text, 'me');
-  const d = await ivCall(text);
-  addMsg(d.reply, 'bot');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  showTyping();
+  try{
+    const d = await ivCall(text);
+    hideTyping();
+    addMsg(d.reply || 'Sorry, something went wrong. Please try again.', 'bot');
+  }catch(e){
+    hideTyping();
+    addMsg('Network error — is the server running? Please try again.', 'bot');
+  }finally{
+    btn.disabled = false; btn.textContent = 'Send';
+  }
 }
 $('iv-input').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendAnswer(); }

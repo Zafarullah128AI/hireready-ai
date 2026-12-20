@@ -11,7 +11,7 @@ Built by [Zafarullah Shah](https://github.com/Zafarullah128AI) — final-year BS
 student at Shaheed Benazir Bhutto University, after sending 11 real internship
 applications in one day and feeling every pain point this app solves.
 
-<!-- Live link: add deployment URL here once deployed -->
+**🚀 Live:** https://hireready-ai-virid.vercel.app
 
 | CV Analyzer | Application Tracker | Job Matching |
 |---|---|---|
@@ -33,8 +33,8 @@ applications in one day and feeling every pain point this app solves.
 - **Matching:** hand-rolled TF-IDF + cosine similarity (no heavy ML dependency,
   fast serverless cold starts)
 - **CV parsing:** pypdf text extraction + heuristic scoring rubric
-- **AI (optional):** Google Gemini enriches CV feedback and interview replies
-  when `GEMINI_API_KEY` is set — the app works fully without it
+- **AI engine:** Google Gemini powers CV coaching feedback and interview
+  replies (with a built-in heuristic fallback if the API is unreachable)
 - **Frontend:** single-page vanilla HTML/CSS/JS, mobile-friendly, navy/purple theme
 - **Deploy:** Vercel serverless (`api/index.py` + `vercel.json`)
 
@@ -46,7 +46,7 @@ uvicorn app:app --reload
 # open http://127.0.0.1:8000
 ```
 
-Optional AI enrichment:
+Google Gemini AI engine (set your key to enable live AI replies):
 
 ```bash
 export GEMINI_API_KEY=your_key_here   # never commit this
@@ -55,7 +55,7 @@ export GEMINI_API_KEY=your_key_here   # never commit this
 ## Deploy to Vercel
 
 1. Import this repo at [vercel.com/new](https://vercel.com/new) (framework preset: Other).
-2. (Optional) Add environment variable `GEMINI_API_KEY` in Project Settings →
+2. Add environment variable `GEMINI_API_KEY` in Project Settings →
    Environment Variables.
 3. Deploy. `vercel.json` routes all traffic to the FastAPI app.
 
@@ -64,7 +64,7 @@ export GEMINI_API_KEY=your_key_here   # never commit this
 - Job listings are a **sample dataset** of realistic remote internships; the
   matching engine is real. Production would swap in a live jobs API.
 - Tracker data lives in the visitor's browser, so it is per-device by design.
-- CV scoring is a transparent heuristic rubric (plus optional Gemini coaching),
+- CV scoring is a transparent heuristic rubric plus Google Gemini coaching,
   not a black box.
 
 ## Roadmap

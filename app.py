@@ -3,9 +3,9 @@
 Modules: CV Analyzer, Job Matching (TF-IDF cosine), Application Tracker
 (frontend localStorage), Interview Practice, Skill Roadmap.
 
-Works fully without any API key (heuristics + rule-based engines).
-If GEMINI_API_KEY is set in the environment, CV feedback and interview
-replies are enriched with Gemini; failures fall back silently.
+AI engine: Google Gemini (GEMINI_API_KEY in the environment) powers CV
+coaching feedback and interview replies, with heuristic/rule-based
+fallbacks if the API is unreachable.
 """
 import io
 import math
